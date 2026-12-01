@@ -13,8 +13,6 @@
 
 #include "theory/quantifiers/ccfv/ccfv_solver.h"
 
-#include <iostream>
-
 #include "base/output.h"
 #include "theory/quantifiers/ccfv/ccfv_indices.h"
 #include "theory/uf/equality_engine.h"

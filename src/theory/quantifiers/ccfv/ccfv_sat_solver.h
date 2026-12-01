@@ -14,6 +14,7 @@
 #define CVC5__THEORY__QUANTIFIERS__CCFV_SAT_SOLVER_H
 
 #include <map>
+#include <unordered_map>
 #include <utility>
 #include <vector>
 

@@ -20,8 +20,6 @@
 #include "theory/quantifiers/ccfv/ccfv_cnf.h"
 #include "theory/quantifiers/ccfv/ccfv_indices.h"
 #include "theory/quantifiers/ccfv/ccfv_solver.h"
-#include "theory/quantifiers/ccfv/ccfv_trigger_generator.h"
-#include "theory/quantifiers/ccfv/ccfv_utils.h"
 #include "theory/quantifiers/first_order_model.h"
 #include "theory/quantifiers/instantiate.h"
 #include "theory/quantifiers/quantifiers_attributes.h"

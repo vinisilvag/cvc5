@@ -12,17 +12,14 @@
 
 #include "theory/quantifiers/ccfv/ccfv_sat_solver.h"
 
-#include <cstdlib>
 #include <unordered_map>
 #include <unordered_set>
 #include <utility>
 #include <vector>
 
-#include "base/exception.h"
 #include "base/output.h"
 #include "expr/node_algorithm.h"
 #include "prop/cnf_stream.h"
-#include "prop/minisat/minisat.h"
 #include "prop/registrar.h"
 #include "prop/sat_solver.h"
 #include "prop/sat_solver_factory.h"
