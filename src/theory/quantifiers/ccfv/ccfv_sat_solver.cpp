@@ -15,6 +15,8 @@
 #include <cstdlib>
 #include <unordered_map>
 #include <unordered_set>
+#include <utility>
+#include <vector>
 
 #include "base/exception.h"
 #include "base/output.h"
@@ -36,6 +38,19 @@ namespace theory {
 namespace quantifiers {
 
 CcfvSatSolver::CcfvSatSolver(Env& env) : EnvObj(env) {}
+
+Node CcfvSatSolver::normalizePredicate(TNode lit)
+{
+  if (lit.getKind() == Kind::APPLY_UF)
+  {
+    return lit.eqNode(nodeManager()->mkConst(true));
+  }
+  if (lit.getKind() == Kind::NOT && lit[0].getKind() == Kind::APPLY_UF)
+  {
+    return lit[0].eqNode(nodeManager()->mkConst(false));
+  }
+  return lit;
+}
 
 Node toHoApply(TNode n)
 {
@@ -263,11 +278,112 @@ bool CcfvSatSolver::normalize(std::vector<Node>& lits, eq::EqualityEngine* ee)
   return changed;
 }
 
-bool CcfvSatSolver::flatten(std::vector<Node>& lits)
+Node CcfvSatSolver::flat(std::vector<Node>& lits, Node lit)
+{
+  if (isSimple(lit)) return lit;
+
+  auto cached = d_flatMemo.find(lit);
+  if (cached != d_flatMemo.end()) return cached->second;
+
+  Node a = flat(lits, lit[0]);
+  Node b = flat(lits, lit[1]);
+
+  NodeManager* nm = nodeManager();
+  Node z =
+      nm->mkBoundVar("fl_" + std::to_string(d_flatVars.size()), lit.getType());
+  lits.push_back(nm->mkNode(Kind::EQUAL, z, nm->mkNode(Kind::HO_APPLY, a, b)));
+
+  d_flatVars.push_back(z);
+  d_flatMemo[lit] = z;
+
+  return z;
+}
+
+bool CcfvSatSolver::flatten(std::vector<Node>& lits, bool* unsat)
 {
   bool changed = false;
+  std::vector<Node> newLits = {};
 
-  return changed;
+  for (TNode lit : lits)
+  {
+    if (lit.getKind() == Kind::EQUAL && lit[0] == lit[1])
+    {
+      changed = true;
+      continue;
+    }
+
+    if (!isFlat(lit))
+    {
+      changed = true;
+
+      Kind litKind = lit.getKind();
+      if (litKind == Kind::EQUAL)
+      {
+        TNode l = lit[0], r = lit[1];
+        NodeManager* nm = nodeManager();
+
+        if (isSimple(l))
+        {
+          newLits.push_back(nm->mkNode(
+              Kind::EQUAL,
+              l,
+              nm->mkNode(
+                  Kind::HO_APPLY, flat(newLits, r[0]), flat(newLits, r[1]))));
+        }
+        else if (isSimple(r))
+        {
+          newLits.push_back(nm->mkNode(
+              Kind::EQUAL,
+              r,
+              nm->mkNode(
+                  Kind::HO_APPLY, flat(newLits, l[0]), flat(newLits, l[1]))));
+        }
+        else
+        {
+          newLits.push_back(nm->mkNode(
+              Kind::EQUAL,
+              flat(newLits, l),
+              nm->mkNode(
+                  Kind::HO_APPLY, flat(newLits, r[0]), flat(newLits, r[1]))));
+        }
+      }
+      else if (litKind == Kind::NOT)
+      {
+        if (lit[0].getKind() != Kind::EQUAL)
+        {
+          *unsat = true;
+          return false;
+        }
+
+        TNode l = lit[0][0], r = lit[0][1];
+
+        if (l == r)
+        {
+          *unsat = true;
+          return false;
+        }
+
+        NodeManager* nm = nodeManager();
+        newLits.push_back(nm->mkNode(
+            Kind::NOT,
+            nm->mkNode(Kind::EQUAL, flat(newLits, l), flat(newLits, r))));
+      }
+      else
+      {
+        *unsat = true;
+        return false;
+      }
+    }
+    else
+    {
+      newLits.push_back(lit);
+    }
+  }
+
+  if (!changed) return false;
+
+  lits = std::move(newLits);
+  return true;
 }
 
 bool CcfvSatSolver::removeGroundLiterals(std::vector<Node>& lits,
@@ -332,7 +448,6 @@ bool CcfvSatSolver::removeGroundLiterals(std::vector<Node>& lits,
 }
 
 bool CcfvSatSolver::removeTrivialAssignments(std::vector<Node>& lits,
-                                             eq::EqualityEngine* ee,
                                              bool* unsat)
 {
   bool changed = false;
@@ -444,10 +559,11 @@ bool CcfvSatSolver::preprocess(std::vector<Node>& lits, eq::EqualityEngine* ee)
     if (unsat) return false;
     std::cout << "ground literals removidos" << std::endl;
     std::cout << lits << std::endl;
-    changed |= flatten(lits);
+    changed |= flatten(lits, &unsat);
+    if (unsat) return false;
     std::cout << "pos flatten" << std::endl;
     std::cout << lits << std::endl;
-    changed |= removeTrivialAssignments(lits, ee, &unsat);
+    changed |= removeTrivialAssignments(lits, &unsat);
     if (unsat) return false;
     std::cout << "trivial assignments removidos" << std::endl;
     std::cout << lits << std::endl;
@@ -550,6 +666,13 @@ bool CcfvSatSolver::solve(const std::vector<Node>& freeVars,
   // to check if this breaks some of the operations done by preprocessing +
   // encoding or it is ok.
 
+  std::vector<Node> normalizedLits;
+  normalizedLits.reserve(lits.size());
+  for (const Node& lit : lits)
+  {
+    normalizedLits.push_back(normalizePredicate(lit));
+  }
+
   // TODO: By default, cvc5 canonizes fully applied higher-order applications
   // (HO_APPLY) into standard first-order applications (APPLY_UF). To simplify
   // subsequent checks and keep the encoding purely binary/curried, we
@@ -557,7 +680,7 @@ bool CcfvSatSolver::solve(const std::vector<Node>& freeVars,
   // preprocessing pipeline is implemented, this normalization may become
   // redundant and can be removed.
   std::vector<Node> hoLits = {};
-  for (const Node& lit : lits)
+  for (const Node& lit : normalizedLits)
   {
     hoLits.push_back(toHoApply(lit));
   }
@@ -566,6 +689,9 @@ bool CcfvSatSolver::solve(const std::vector<Node>& freeVars,
                       << ee->debugPrintEqc() << std::endl;
 
   d_eliminated.clear();
+  d_flatVars.clear();
+  d_flatMemo.clear();
+
   if (!isPreprocessed(hoLits, ee))
   {
     if (!preprocess(hoLits, ee))
@@ -574,13 +700,16 @@ bool CcfvSatSolver::solve(const std::vector<Node>& freeVars,
     }
   }
 
+  std::vector<Node> allVars = freeVars;
+  allVars.insert(allVars.end(), d_flatVars.begin(), d_flatVars.end());
+
   Trace("ccfv-debug") << "[sat]   L (after preprocessing) = " << hoLits
                       << std::endl;
 
   // Ground terms that appear only in L have to be registered to be explicit
   // in the Equality Engine reasoning
   registerGroundTermsFromL(hoLits, ee);
-  ccfv::HoccfvUtils hoccfvUtils(freeVars, hoLits);
+  ccfv::HoccfvUtils hoccfvUtils(allVars, hoLits);
 
   // Floater Equivalence
   Trace("ccfv-debug") << "[sat]     computing floater equivalences"
@@ -842,7 +971,7 @@ bool CcfvSatSolver::solve(const std::vector<Node>& freeVars,
     }
   }
 
-  for (TNode x : freeVars)
+  for (TNode x : allVars)
   {
     for (TNode rep : allReps)
     {
@@ -901,7 +1030,7 @@ bool CcfvSatSolver::solve(const std::vector<Node>& freeVars,
   // Mutual Exclusion
   Trace("ccfv-debug") << "[sat]     encoding mutual exclusion constraints"
                       << std::endl;
-  for (TNode var : freeVars)
+  for (TNode var : allVars)
   {
     std::vector<Node> pVars = {};
     for (TNode rep : allReps)
@@ -1012,7 +1141,7 @@ bool CcfvSatSolver::solve(const std::vector<Node>& freeVars,
     Trace("ccfv-debug") << "=================" << std::endl << std::endl;
 
     // Reconstructing the substitution
-    std::vector<Node> sub(freeVars.begin(), freeVars.end());
+    std::vector<Node> sub(allVars.begin(), allVars.end());
 
     // d_eliminated normalization: going from the last elimination to the
     // first, each term ends up mentioning only variables that were not
@@ -1032,10 +1161,10 @@ bool CcfvSatSolver::solve(const std::vector<Node>& freeVars,
         prop::SatLiteral lit = cnfStream.getLiteral(pNode);
         if (satSolver->modelValue(lit) == prop::SAT_VALUE_TRUE)
         {
-          auto it = std::find(freeVars.begin(), freeVars.end(), key.first);
-          if (it != freeVars.end())
+          auto it = std::find(allVars.begin(), allVars.end(), key.first);
+          if (it != allVars.end())
           {
-            size_t idx = std::distance(freeVars.begin(), it);
+            size_t idx = std::distance(allVars.begin(), it);
             sub[idx] = key.second;
           }
         }
@@ -1044,31 +1173,31 @@ bool CcfvSatSolver::solve(const std::vector<Node>& freeVars,
 
     for (const auto& [var, term] : resolved)
     {
-      auto it = std::find(freeVars.begin(), freeVars.end(), var);
-      if (it != freeVars.end())
+      auto it = std::find(allVars.begin(), allVars.end(), var);
+      if (it != allVars.end())
       {
-        sub[std::distance(freeVars.begin(), it)] = term;
+        sub[std::distance(allVars.begin(), it)] = term;
       }
     }
 
     auto resolveTerm = [&](TNode t) -> Node {
-      auto it = std::find(freeVars.begin(), freeVars.end(), t);
-      if (it != freeVars.end())
+      auto it = std::find(allVars.begin(), allVars.end(), t);
+      if (it != allVars.end())
       {
-        return sub[std::distance(freeVars.begin(), it)];
+        return sub[std::distance(allVars.begin(), it)];
       }
       return Node(t);
     };
 
-    for (size_t i = 0; i < freeVars.size(); ++i)
+    for (size_t i = 0; i < allVars.size(); ++i)
     {
-      if (sub[i] != freeVars[i])
+      if (sub[i] != allVars[i])
       {
         continue;
       }
 
-      Node rep = hoccfvUtils.getDsu()->find(freeVars[i]);
-      if (freeVars[i] != rep)
+      Node rep = hoccfvUtils.getDsu()->find(allVars[i]);
+      if (allVars[i] != rep)
       {
         sub[i] = resolveTerm(rep);
       }
@@ -1092,11 +1221,11 @@ bool CcfvSatSolver::solve(const std::vector<Node>& freeVars,
     }
 
     std::map<TypeNode, Node> defaultTermForType;
-    for (size_t i = 0; i < freeVars.size(); ++i)
+    for (size_t i = 0; i < allVars.size(); ++i)
     {
-      if (sub[i] == freeVars[i])
+      if (sub[i] == allVars[i])
       {
-        TypeNode tn = freeVars[i].getType();
+        TypeNode tn = allVars[i].getType();
         auto it = defaultTermForType.find(tn);
         if (it != defaultTermForType.end())
         {
@@ -1129,12 +1258,12 @@ bool CcfvSatSolver::solve(const std::vector<Node>& freeVars,
     while (changed)
     {
       changed = false;
-      for (size_t j = 0; j < freeVars.size(); ++j)
+      for (size_t j = 0; j < allVars.size(); ++j)
       {
         if (expr::hasBoundVar(sub[j]))
         {
           Node newSub = sub[j].substitute(
-              freeVars.begin(), freeVars.end(), sub.begin(), sub.end());
+              allVars.begin(), allVars.end(), sub.begin(), sub.end());
           if (newSub != sub[j])
           {
             sub[j] = newSub;
@@ -1144,6 +1273,7 @@ bool CcfvSatSolver::solve(const std::vector<Node>& freeVars,
       }
     }
 
+    sub.resize(freeVars.size());
     substitutions.push_back(sub);
     return true;
   }

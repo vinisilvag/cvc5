@@ -18,6 +18,7 @@
 #include <vector>
 
 #include "expr/node.h"
+#include "expr/node_algorithm.h"
 #include "smt/env_obj.h"
 
 namespace cvc5::internal {
@@ -52,16 +53,19 @@ class CcfvSatSolver : protected EnvObj
              std::vector<std::vector<Node>>& substitutions);
 
  private:
+  Node normalizePredicate(TNode lit);
+
   bool isPreprocessed(const std::vector<Node>& lits, eq::EqualityEngine* ee);
 
   bool normalize(std::vector<Node>& lits, eq::EqualityEngine* ee);
-  bool flatten(std::vector<Node>& lits);
+
+  Node flat(std::vector<Node>& lits, Node lit);
+  bool flatten(std::vector<Node>& lits, bool* unsat);
+
   bool removeGroundLiterals(std::vector<Node>& lits,
                             eq::EqualityEngine* ee,
                             bool* unsat);
-  bool removeTrivialAssignments(std::vector<Node>& lits,
-                                eq::EqualityEngine* ee,
-                                bool* unsat);
+  bool removeTrivialAssignments(std::vector<Node>& lits, bool* unsat);
 
   bool preprocess(std::vector<Node>& lits, eq::EqualityEngine* ee);
 
@@ -71,6 +75,8 @@ class CcfvSatSolver : protected EnvObj
    * reverse order since t may contain variables eliminated later.
    */
   std::vector<std::pair<Node, Node>> d_eliminated;
+  std::vector<Node> d_flatVars;
+  std::unordered_map<Node, Node> d_flatMemo;
 
   std::map<std::pair<Node, Node>, Node> d_pNodes;
   std::map<Node, Node> d_qNodes;
@@ -106,6 +112,39 @@ class CcfvSatSolver : protected EnvObj
 
   std::map<Node, std::vector<std::pair<Node, Node>>> computeSignatures(
       eq::EqualityEngine* ee);
+
+  static bool isSimple(TNode t)
+  {
+    return t.getKind() == Kind::BOUND_VARIABLE || !expr::hasBoundVar(t);
+  }
+
+  static bool isFlat(TNode lit)
+  {
+    switch (lit.getKind())
+    {
+      case Kind::EQUAL:
+      {
+        TNode l = lit[0], r = lit[1];
+        if (isSimple(l) && isSimple(r))
+        {
+          return true;
+        }
+        if (isSimple(l) || isSimple(r))
+        {
+          TNode app = isSimple(l) ? r : l;
+          return app.getKind() == Kind::HO_APPLY && app.getNumChildren() == 2
+                 && isSimple(app[0]) && isSimple(app[1]);
+        }
+        return false;
+      }
+      case Kind::NOT:
+      {
+        return lit[0].getKind() == Kind::EQUAL && isSimple(lit[0][0])
+               && isSimple(lit[0][1]);
+      }
+      default: return false;
+    }
+  }
 };
 
 }  // namespace quantifiers
