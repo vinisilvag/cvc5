@@ -30,10 +30,13 @@ class EqualityEngine;
 namespace quantifiers {
 
 /**
- * Backtracking CCFV solver (depth-first search over the E-graph).
+ * Backtracking CCFV solver (Backtracking CCFV, Sec. 5.1 of Haniel's thesis).
  *
  * Given a set of equational literals L containing free variables and an
  * equality engine E, finds substitutions sigma such that E |= L sigma.
+ * It is a depth-first search that, at each step, selects a literal, applies
+ * a rule of the CCFV calculus (Table 4.1) to it using the indices over E, and
+ * backtracks over the candidates when the rule branches.
  */
 class CcfvBacktrackingSolver : protected EnvObj
 {
@@ -88,10 +91,25 @@ class CcfvBacktrackingSolver : protected EnvObj
   /** Records a failed leaf at `depth` under `reason`; returns no solutions. */
   std::vector<std::vector<Node>> fail(size_t depth, IntStat& reason);
 
+  /**
+   * Selects the next literal to process. Literals that do not branch (or that
+   * fail immediately on an empty candidate list) come first; then equalities
+   * branching over the smallest index, then disequalities, which are the most
+   * expensive.
+   * @return The index of the selected literal in `lits`.
+   */
   size_t selectLiteral(const std::vector<Node>& lits,
                        eq::EqualityEngine* ee,
                        const ccfv::CcfvIndices& indices);
 
+  /**
+   * Recursive step: processes one literal of `lits` and recurses on the
+   * resulting literals under each candidate extension of the substitution.
+   * @param currentSubstitution The partial substitution, index-by-index with
+   * `freeVars`.
+   * @param depth Number of literals processed along the current path.
+   * @return All the solutions of this subtree (empty if it fails).
+   */
   std::vector<std::vector<Node>> solveRec(const std::vector<Node>& freeVars,
                                           std::vector<Node> lits,
                                           eq::EqualityEngine* ee,

@@ -7,8 +7,9 @@
  * directory for licensing information.
  * ****************************************************************************
  *
- * Utility functions for CCFV (Congruence Closure with Free Variables):
- * trigger term checks, groundness test and higher-order floater utilities.
+ * Utilities for HOCCFV: the union-finds used by the preprocessing and by the
+ * floaters analysis, and the computation of which variable classes are
+ * floaters.
  */
 
 #ifndef CVC5__THEORY__QUANTIFIERS__HOCCFV_UTILS_H
@@ -30,6 +31,10 @@ class EqualityEngine;
 namespace quantifiers {
 namespace ccfv {
 
+/**
+ * Union-find over terms used by the HOCCFV preprocessing to merge variables
+ * (and ground terms) equated by trivial assignments `x ≃ u`.
+ */
 class PreprocessingUnionFind
 {
  public:
@@ -48,6 +53,13 @@ class PreprocessingUnionFind
   std::map<Node, size_t> d_rank;
 };
 
+/**
+ * Union-find over the variables of L used to compute floaters. Besides the
+ * representative, each class stores up to two children (u1, u2) taken from a
+ * literal `x ≃ u1 u2` of the class, so that congruence can be propagated:
+ * merging two classes that both have a child at the same position requires
+ * merging those children too.
+ */
 class FloatersUnionFind
 {
  public:
@@ -55,9 +67,15 @@ class FloatersUnionFind
   FloatersUnionFind(const std::vector<Node>& xs);
 
   Node find(TNode x);
+  /**
+   * Merges the classes of x and y. The pairs of children that must be merged
+   * as a consequence (congruence) are appended to `toMerge`; the caller is
+   * responsible for processing them.
+   */
   void merge(TNode x, TNode y, std::vector<std::pair<Node, Node>>& toMerge);
   bool areEquivalent(TNode x, TNode y);
 
+  /** Child at position `index` (0 or 1) of the class `rep`, or null. */
   Node getChild(TNode rep, size_t index) const;
   void setChild(TNode rep, size_t index, TNode x);
 
@@ -66,19 +84,30 @@ class FloatersUnionFind
   std::map<Node, Node> d_child[2];
 };
 
+/**
+ * Computes which variable classes of L are floaters, i.e. whose value is not
+ * forced to be a ground term of E. A class is a floater unless it has a
+ * ground child, a child of a different type, or it is in a cycle of the
+ * dependency graph (x depends on its children). The three steps below must
+ * be called in this order, before querying `isFloatable`.
+ */
 class HoccfvUtils
 {
  public:
   HoccfvUtils(const std::vector<Node>& freeVars, const std::vector<Node>& lits);
   ~HoccfvUtils() = default;
 
+  /** Merges the classes of variables that are congruent through L. */
   void computeFloaterEquivalences();
+  /** Marks as non-floatable the classes with ground or mistyped children. */
   void applyGroundOrTypeConstraints();
+  /** Marks as non-floatable the classes in a cycle (Tarjan's SCC). */
   void computeFloaterDependencyGraph();
 
   const FloatersUnionFind* getDsu() const { return d_dsu.get(); }
   FloatersUnionFind* getDsu() { return d_dsu.get(); }
 
+  /** Whether the class of var is a floater (false for unknown variables). */
   bool isFloatable(TNode var)
   {
     Node root = d_dsu->find(var);
@@ -86,6 +115,7 @@ class HoccfvUtils
     return (it != d_floatable.end()) ? it->second : false;
   }
 
+  /** Ground child at position `index` of the class `rep`, or null. */
   Node getGround(TNode rep, size_t index) const;
   void setGround(TNode rep, size_t index, TNode x);
 

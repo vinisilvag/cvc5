@@ -667,12 +667,9 @@ bool HoccfvSolver::solve(const std::vector<Node>& freeVars,
     normalizedLits.push_back(normalizePredicate(lit));
   }
 
-  // TODO: By default, cvc5 canonizes fully applied higher-order applications
-  // (HO_APPLY) into standard first-order applications (APPLY_UF). To simplify
-  // subsequent checks and keep the encoding purely binary/curried, we
-  // normalize all literals in L using `toHoApply`. Once the full
-  // preprocessing pipeline is implemented, this normalization may become
-  // redundant and can be removed.
+  // cvc5 canonizes fully applied HO_APPLY into APPLY_UF. The encoding and the
+  // flattening work on the binary curried form, so non-ground terms are
+  // converted back to HO_APPLY with `toHoApply`.
   std::vector<Node> hoLits = {};
   for (const Node& lit : normalizedLits)
   {

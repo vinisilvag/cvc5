@@ -7,8 +7,8 @@
  * directory for licensing information.
  * ****************************************************************************
  *
- * Implementation of CCFV utilities: trigger term checks, groundness test and
- * higher-order floater utilities.
+ * Implementation of the HOCCFV utilities: preprocessing and floaters
+ * union-finds, and the floaters analysis.
  */
 
 #include "theory/quantifiers/ccfv/hoccfv/hoccfv_utils.h"

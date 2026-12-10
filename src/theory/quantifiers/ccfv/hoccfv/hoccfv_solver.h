@@ -7,11 +7,11 @@
  * directory for licensing information.
  * ****************************************************************************
  *
- * SAT-encoded CCFV solver for E-ground (dis)unification.
+ * HOCCFV solver: E-ground (dis)unification for HOL via a SAT encoding.
  */
 
-#ifndef CVC5__THEORY__QUANTIFIERS__HOCCFV_H
-#define CVC5__THEORY__QUANTIFIERS__HOCCFV_H
+#ifndef CVC5__THEORY__QUANTIFIERS__HOCCFV_SOLVER_H
+#define CVC5__THEORY__QUANTIFIERS__HOCCFV_SOLVER_H
 
 #include <map>
 #include <unordered_map>
