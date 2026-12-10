@@ -10,8 +10,8 @@
  * SAT-encoded CCFV solver for E-ground (dis)unification.
  */
 
-#ifndef CVC5__THEORY__QUANTIFIERS__CCFV_SAT_SOLVER_H
-#define CVC5__THEORY__QUANTIFIERS__CCFV_SAT_SOLVER_H
+#ifndef CVC5__THEORY__QUANTIFIERS__HOCCFV_H
+#define CVC5__THEORY__QUANTIFIERS__HOCCFV_H
 
 #include <map>
 #include <unordered_map>
@@ -35,11 +35,11 @@ namespace quantifiers {
  * CCFV solver based on a reduction of E-ground (dis)unification to
  * propositional SAT.
  */
-class CcfvSatSolver : protected EnvObj
+class HoccfvSolver : protected EnvObj
 {
  public:
-  CcfvSatSolver(Env& env);
-  ~CcfvSatSolver() = default;
+  HoccfvSolver(Env& env);
+  ~HoccfvSolver() = default;
 
   /**
    * @param freeVars The free variables in L (the quantified variables).
@@ -145,6 +145,13 @@ class CcfvSatSolver : protected EnvObj
       }
       default: return false;
     }
+  }
+
+  static bool isFlattenable(TNode t)
+  {
+    if (isSimple(t)) return true;
+    return t.getKind() == Kind::HO_APPLY && isFlattenable(t[0])
+           && isFlattenable(t[1]);
   }
 };
 

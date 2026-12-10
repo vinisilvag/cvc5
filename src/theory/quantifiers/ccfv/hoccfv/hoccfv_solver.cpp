@@ -10,7 +10,7 @@
  * SAT-encoded CCFV solver for E-ground (dis)unification.
  */
 
-#include "theory/quantifiers/ccfv/ccfv_sat_solver.h"
+#include "theory/quantifiers/ccfv/hoccfv/hoccfv_solver.h"
 
 #include <unordered_map>
 #include <unordered_set>
@@ -24,7 +24,7 @@
 #include "prop/sat_solver.h"
 #include "prop/sat_solver_factory.h"
 #include "prop/sat_solver_types.h"
-#include "theory/quantifiers/ccfv/ccfv_utils.h"
+#include "theory/quantifiers/ccfv/hoccfv/hoccfv_utils.h"
 #include "theory/uf/equality_engine.h"
 #include "theory/uf/equality_engine_iterator.h"
 #include "theory/uf/theory_uf_rewriter.h"
@@ -34,9 +34,9 @@ namespace cvc5::internal {
 namespace theory {
 namespace quantifiers {
 
-CcfvSatSolver::CcfvSatSolver(Env& env) : EnvObj(env) {}
+HoccfvSolver::HoccfvSolver(Env& env) : EnvObj(env) {}
 
-Node CcfvSatSolver::normalizePredicate(TNode lit)
+Node HoccfvSolver::normalizePredicate(TNode lit)
 {
   if (lit.getKind() == Kind::APPLY_UF)
   {
@@ -88,8 +88,8 @@ Node toHoApply(TNode n)
   return nm->mkNode(n.getKind(), children);
 }
 
-bool CcfvSatSolver::isPreprocessed(const std::vector<Node>& lits,
-                                   eq::EqualityEngine* ee)
+bool HoccfvSolver::isPreprocessed(const std::vector<Node>& lits,
+                                  eq::EqualityEngine* ee)
 {
   // Number of occurrences of each variable in L, used to check that no
   // trivial assignment of case 3 remains.
@@ -210,7 +210,7 @@ bool CcfvSatSolver::isPreprocessed(const std::vector<Node>& lits,
   return true;
 }
 
-bool CcfvSatSolver::normalize(std::vector<Node>& lits, eq::EqualityEngine* ee)
+bool HoccfvSolver::normalize(std::vector<Node>& lits, eq::EqualityEngine* ee)
 {
   bool changed = false;
   std::vector<Node> stack = lits;
@@ -275,7 +275,7 @@ bool CcfvSatSolver::normalize(std::vector<Node>& lits, eq::EqualityEngine* ee)
   return changed;
 }
 
-Node CcfvSatSolver::flat(std::vector<Node>& lits, Node lit)
+Node HoccfvSolver::flat(std::vector<Node>& lits, Node lit)
 {
   if (isSimple(lit)) return lit;
 
@@ -296,7 +296,7 @@ Node CcfvSatSolver::flat(std::vector<Node>& lits, Node lit)
   return z;
 }
 
-bool CcfvSatSolver::flatten(std::vector<Node>& lits, bool* unsat)
+bool HoccfvSolver::flatten(std::vector<Node>& lits, bool* unsat)
 {
   bool changed = false;
   std::vector<Node> newLits = {};
@@ -312,6 +312,14 @@ bool CcfvSatSolver::flatten(std::vector<Node>& lits, bool* unsat)
     if (!isFlat(lit))
     {
       changed = true;
+
+      TNode body = lit.getKind() == Kind::NOT ? lit[0] : lit;
+      if (body.getKind() != Kind::EQUAL || !isFlattenable(body[0])
+          || !isFlattenable(body[1]))
+      {
+        *unsat = true;
+        return false;
+      }
 
       Kind litKind = lit.getKind();
       if (litKind == Kind::EQUAL)
@@ -346,12 +354,6 @@ bool CcfvSatSolver::flatten(std::vector<Node>& lits, bool* unsat)
       }
       else if (litKind == Kind::NOT)
       {
-        if (lit[0].getKind() != Kind::EQUAL)
-        {
-          *unsat = true;
-          return false;
-        }
-
         TNode l = lit[0][0], r = lit[0][1];
 
         if (l == r)
@@ -364,11 +366,6 @@ bool CcfvSatSolver::flatten(std::vector<Node>& lits, bool* unsat)
         newLits.push_back(nm->mkNode(
             Kind::NOT,
             nm->mkNode(Kind::EQUAL, flat(newLits, l), flat(newLits, r))));
-      }
-      else
-      {
-        *unsat = true;
-        return false;
       }
     }
     else
@@ -383,9 +380,9 @@ bool CcfvSatSolver::flatten(std::vector<Node>& lits, bool* unsat)
   return true;
 }
 
-bool CcfvSatSolver::removeGroundLiterals(std::vector<Node>& lits,
-                                         eq::EqualityEngine* ee,
-                                         bool* unsat)
+bool HoccfvSolver::removeGroundLiterals(std::vector<Node>& lits,
+                                        eq::EqualityEngine* ee,
+                                        bool* unsat)
 {
   std::vector<Node> newLits;
 
@@ -444,8 +441,8 @@ bool CcfvSatSolver::removeGroundLiterals(std::vector<Node>& lits,
   return true;
 }
 
-bool CcfvSatSolver::removeTrivialAssignments(std::vector<Node>& lits,
-                                             bool* unsat)
+bool HoccfvSolver::removeTrivialAssignments(std::vector<Node>& lits,
+                                            bool* unsat)
 {
   bool changed = false;
   std::unordered_set<Node> toRemove;
@@ -541,7 +538,7 @@ bool CcfvSatSolver::removeTrivialAssignments(std::vector<Node>& lits,
   return changed;
 }
 
-bool CcfvSatSolver::preprocess(std::vector<Node>& lits, eq::EqualityEngine* ee)
+bool HoccfvSolver::preprocess(std::vector<Node>& lits, eq::EqualityEngine* ee)
 {
   bool changed = true;
   bool unsat = false;
@@ -571,8 +568,8 @@ bool CcfvSatSolver::preprocess(std::vector<Node>& lits, eq::EqualityEngine* ee)
   return true;
 }
 
-void CcfvSatSolver::registerGroundTermsFromL(const std::vector<Node>& lits,
-                                             eq::EqualityEngine* ee)
+void HoccfvSolver::registerGroundTermsFromL(const std::vector<Node>& lits,
+                                            eq::EqualityEngine* ee)
 {
   auto addIfGround = [ee](TNode t) {
     if (!expr::hasBoundVar(t) && !ee->hasTerm(t))
@@ -612,7 +609,7 @@ void CcfvSatSolver::registerGroundTermsFromL(const std::vector<Node>& lits,
 }
 
 std::map<Node, std::vector<std::pair<Node, Node>>>
-CcfvSatSolver::computeSignatures(eq::EqualityEngine* ee)
+HoccfvSolver::computeSignatures(eq::EqualityEngine* ee)
 {
   std::map<Node, std::set<std::pair<Node, Node>>> uniqueSignatures = {};
 
@@ -647,10 +644,10 @@ CcfvSatSolver::computeSignatures(eq::EqualityEngine* ee)
   return signatures;
 }
 
-bool CcfvSatSolver::solve(const std::vector<Node>& freeVars,
-                          const std::vector<Node>& lits,
-                          eq::EqualityEngine* ee,
-                          std::vector<std::vector<Node>>& substitutions)
+bool HoccfvSolver::solve(const std::vector<Node>& freeVars,
+                         const std::vector<Node>& lits,
+                         eq::EqualityEngine* ee,
+                         std::vector<std::vector<Node>>& substitutions)
 {
   Trace("ccfv-debug") << "[sat]   solveSat with " << freeVars.size()
                       << " free variables, " << lits.size() << " literals"

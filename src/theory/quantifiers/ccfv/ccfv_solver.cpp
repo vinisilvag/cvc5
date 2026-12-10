@@ -14,7 +14,6 @@
 #include "theory/quantifiers/ccfv/ccfv_solver.h"
 
 #include "base/output.h"
-#include "theory/quantifiers/ccfv/ccfv_indices.h"
 #include "theory/uf/equality_engine.h"
 #include "theory/uf/equality_engine_iterator.h"
 
@@ -23,7 +22,7 @@ namespace theory {
 namespace quantifiers {
 
 CcfvSolver::CcfvSolver(Env& env)
-    : EnvObj(env), d_backtrackingSolver(env), d_satSolver(env)
+    : EnvObj(env), d_backtrackingSolver(env), d_hoccfvSolver(env)
 {
 }
 
@@ -38,21 +37,21 @@ bool CcfvSolver::solve(options::CcfvMode mode,
   Trace("ccfv-debug") << "[solver] L: " << lits << std::endl;
 
   bool solved = false;
-  if (mode == options::CcfvMode::DECISION)
+  if (mode == options::CcfvMode::BACKTRACKING)
   {
     solved =
         d_backtrackingSolver.solve(freeVars, lits, ee, indices, substitutions);
     d_lastNodes = d_backtrackingSolver.getLastNodeCount();
   }
-  else if (mode == options::CcfvMode::SAT)
+  else if (mode == options::CcfvMode::HOCCFV)
   {
-    solved = d_satSolver.solve(freeVars, lits, ee, substitutions);
+    solved = d_hoccfvSolver.solve(freeVars, lits, ee, substitutions);
     d_lastNodes = 0;
   }
 
   Trace("ccfv") << "[solver] "
-                << (mode == options::CcfvMode::DECISION ? "backtracking"
-                                                        : "sat")
+                << (mode == options::CcfvMode::BACKTRACKING ? "backtracking"
+                                                            : "hoccfv")
                 << ": " << freeVars.size() << " free vars, " << lits.size()
                 << " literals, " << substitutions.size() << " solution(s)"
                 << std::endl;

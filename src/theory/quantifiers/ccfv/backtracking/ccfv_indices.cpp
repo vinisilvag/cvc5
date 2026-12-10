@@ -10,7 +10,7 @@
  * Implementation of the CCFV indices over the equality engine.
  */
 
-#include "theory/quantifiers/ccfv/ccfv_indices.h"
+#include "theory/quantifiers/ccfv/backtracking/ccfv_indices.h"
 
 #include <set>
 

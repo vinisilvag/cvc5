@@ -1,0 +1,8 @@
+(set-logic UFLIA)
+(declare-fun f (Int Int) Int)
+(declare-fun g (Int) Int)
+(declare-fun b () Int)
+(declare-fun c () Int)
+(assert (not (= b c)))
+(assert (forall ((y Int)) (= (f (g (+ y 1 2)) 2) c)))
+(check-sat)

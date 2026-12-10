@@ -19,10 +19,9 @@
 #include "expr/node.h"
 #include "options/quantifiers_options.h"
 #include "smt/env_obj.h"
-#include "theory/quantifiers/ccfv/ccfv_backtracking_solver.h"
-#include "theory/quantifiers/ccfv/ccfv_indices.h"
-#include "theory/quantifiers/ccfv/ccfv_sat_solver.h"
-#include "theory/quantifiers/ccfv/ccfv_utils.h"
+#include "theory/quantifiers/ccfv/backtracking/ccfv_backtracking_solver.h"
+#include "theory/quantifiers/ccfv/backtracking/ccfv_indices.h"
+#include "theory/quantifiers/ccfv/hoccfv/hoccfv_solver.h"
 
 namespace cvc5::internal {
 namespace theory {
@@ -55,7 +54,7 @@ class CcfvSolver : protected EnvObj
    * Solves the E-ground (dis)unification problem: finds substitutions sigma
    * such that E |= L sigma.
    *
-   * @param mode Whether to use the decision procedure or SAT encoding.
+   * @param mode Which solver to use: backtracking CCFV or HOCCFV (SAT encoding).
    * @param freeVars The free variables in L (the quantified variables).
    * @param lits The set of equational literals L to satisfy.
    * @param ee The equality engine representing the ground context E.
@@ -80,7 +79,7 @@ class CcfvSolver : protected EnvObj
   CcfvBacktrackingSolver d_backtrackingSolver;
 
   /** SAT-encoded CCFV solver. */
-  CcfvSatSolver d_satSolver;
+  HoccfvSolver d_hoccfvSolver;
 };
 
 }  // namespace quantifiers

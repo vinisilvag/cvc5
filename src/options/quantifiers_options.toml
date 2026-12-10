@@ -1935,15 +1935,15 @@ name   = "Quantifiers"
   category   = "regular"
   long       = "ccfv=MODE"
   type       = "CcfvMode"
-  default    = "DECISION"
+  default    = "BACKTRACKING"
   help       = "mode for Congruence Closure with Free Variables (CCFV) quantifier instantiation"
   help_mode  = "CCFV quantifier instantiation modes."
-[[option.mode.DECISION]]
-  name = "decision"
-  help = "Use CCFV decision procedure directly (calculus/backtracking search)."
-[[option.mode.SAT]]
-  name = "sat"
-  help = "Use CCFV via SAT encoding."
+[[option.mode.BACKTRACKING]]
+  name = "backtracking"
+  help = "Use the backtracking CCFV algorithm (CCFV calculus with depth-first search)."
+[[option.mode.HOCCFV]]
+  name = "hoccfv"
+  help = "Use HOCCFV, CCFV via SAT encoding."
 
 [[option]]
   name       = "ccfvCnfLiteralLimit"

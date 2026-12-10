@@ -17,7 +17,7 @@
 
 #include "expr/node.h"
 #include "smt/env_obj.h"
-#include "theory/quantifiers/ccfv/ccfv_indices.h"
+#include "theory/quantifiers/ccfv/backtracking/ccfv_indices.h"
 #include "util/statistics_registry.h"
 
 namespace cvc5::internal {
@@ -92,13 +92,12 @@ class CcfvBacktrackingSolver : protected EnvObj
                        eq::EqualityEngine* ee,
                        const ccfv::CcfvIndices& indices);
 
-  std::vector<std::vector<Node>> solveRec(
-      const std::vector<Node>& freeVars,
-      std::vector<Node> lits,
-      eq::EqualityEngine* ee,
-      const ccfv::CcfvIndices& indices,
-      std::vector<Node> currentSubstitution,
-      size_t depth);
+  std::vector<std::vector<Node>> solveRec(const std::vector<Node>& freeVars,
+                                          std::vector<Node> lits,
+                                          eq::EqualityEngine* ee,
+                                          const ccfv::CcfvIndices& indices,
+                                          std::vector<Node> currentSubstitution,
+                                          size_t depth);
 
   /**
    * Rewrites predicate literals P(t) and (not P(t)) as equalities

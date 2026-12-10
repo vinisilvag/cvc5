@@ -11,8 +11,8 @@
  * trigger term checks, groundness test and higher-order floater utilities.
  */
 
-#ifndef CVC5__THEORY__QUANTIFIERS__CCFV_UTILS_H
-#define CVC5__THEORY__QUANTIFIERS__CCFV_UTILS_H
+#ifndef CVC5__THEORY__QUANTIFIERS__HOCCFV_UTILS_H
+#define CVC5__THEORY__QUANTIFIERS__HOCCFV_UTILS_H
 
 #include <map>
 #include <memory>
@@ -29,8 +29,6 @@ class EqualityEngine;
 
 namespace quantifiers {
 namespace ccfv {
-
-bool isSupportedTriggerTerm(TNode n);
 
 class PreprocessingUnionFind
 {

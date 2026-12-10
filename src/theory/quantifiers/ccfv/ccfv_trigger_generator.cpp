@@ -19,7 +19,7 @@
 #include <unordered_set>
 
 #include "base/output.h"
-#include "theory/quantifiers/ccfv/ccfv_utils.h"
+#include "expr/node_algorithm.h"
 #include "theory/quantifiers/ematching/pattern_term_selector.h"
 #include "theory/quantifiers/ematching/trigger_database.h"
 #include "theory/quantifiers/quantifiers_registry.h"
@@ -33,6 +33,38 @@ namespace theory {
 namespace quantifiers {
 
 namespace {
+
+bool isSupportedTriggerTerm(TNode n)
+{
+  if (n.getKind() != Kind::APPLY_UF)
+  {
+    return false;
+  }
+
+  std::vector<TNode> visit = {n};
+  std::unordered_set<TNode> visited;
+  while (!visit.empty())
+  {
+    TNode cur = visit.back();
+    visit.pop_back();
+    if (!visited.insert(cur).second)
+    {
+      continue;
+    }
+    if (cur.isVar() || !expr::hasBoundVar(cur))
+    {
+      continue;
+    }
+    // Trigger killer
+    if (cur.getKind() != Kind::APPLY_UF)
+    {
+      return false;
+    }
+    visit.insert(visit.end(), cur.begin(), cur.end());
+  }
+
+  return true;
+}
 
 /**
  * Same as Trigger::ensureGroundTermPreprocessed: replaces the ground subterms
@@ -193,7 +225,7 @@ bool CcfvTriggerGenerator::makeTrigger(Node q,
   {
     Node np = ensureGroundTermPreprocessed(val, n, tr.d_groundTerms);
     Node pat = d_qreg.substituteInstConstantsToBoundVariables(np, q);
-    if (!ccfv::isSupportedTriggerTerm(pat))
+    if (!isSupportedTriggerTerm(pat))
     {
       Trace("ccfv-debug") << "[triggers] unsupported trigger term: " << pat
                           << std::endl;

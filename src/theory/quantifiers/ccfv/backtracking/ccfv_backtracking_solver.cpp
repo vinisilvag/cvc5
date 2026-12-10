@@ -11,14 +11,12 @@
  * search for substitutions sigma such that E |= L sigma.
  */
 
-#include "theory/quantifiers/ccfv/ccfv_backtracking_solver.h"
+#include "theory/quantifiers/ccfv/backtracking/ccfv_backtracking_solver.h"
 
 #include <utility>
 
 #include "base/output.h"
 #include "expr/node_algorithm.h"
-#include "theory/quantifiers/ccfv/ccfv_indices.h"
-#include "theory/quantifiers/ccfv/ccfv_utils.h"
 #include "theory/uf/equality_engine.h"
 
 namespace cvc5::internal {
@@ -310,7 +308,8 @@ std::vector<std::vector<Node>> CcfvBacktrackingSolver::solveRec(
                             << " = " << r << ")" << std::endl;
         Trace("ccfv-debug")
             << "[backtracking]     removing from C" << std::endl;
-        return solveRec(freeVars, newLits, ee, indices, currentSubstitution, depth + 1);
+        return solveRec(
+            freeVars, newLits, ee, indices, currentSubstitution, depth + 1);
       }
 
       // Ground equality
@@ -345,7 +344,8 @@ std::vector<std::vector<Node>> CcfvBacktrackingSolver::solveRec(
                                 << l[i].eqNode(r[i]) << "to C" << std::endl;
             newLits.push_back(l[i].eqNode(r[i]));
           }
-          return solveRec(freeVars, newLits, ee, indices, currentSubstitution, depth + 1);
+          return solveRec(
+              freeVars, newLits, ee, indices, currentSubstitution, depth + 1);
         }
       }
 
@@ -376,7 +376,8 @@ std::vector<std::vector<Node>> CcfvBacktrackingSolver::solveRec(
           {
             lit = lit.substitute(TNode(variable), TNode(term));
           }
-          return solveRec(freeVars, newLits, ee, indices, currentSubstitution, depth + 1);
+          return solveRec(
+              freeVars, newLits, ee, indices, currentSubstitution, depth + 1);
         }
         else
         {
@@ -399,8 +400,13 @@ std::vector<std::vector<Node>> CcfvBacktrackingSolver::solveRec(
               std::vector<Node> branchLits = newLits;
               branchLits.push_back(term.eqNode(t));
               branchLits.push_back(variable.eqNode(t));
-              std::vector<std::vector<Node>> branchSols = solveRec(
-                  freeVars, branchLits, ee, indices, currentSubstitution, depth + 1);
+              std::vector<std::vector<Node>> branchSols =
+                  solveRec(freeVars,
+                           branchLits,
+                           ee,
+                           indices,
+                           currentSubstitution,
+                           depth + 1);
               sols.insert(sols.end(), branchSols.begin(), branchSols.end());
             }
           }
@@ -447,7 +453,12 @@ std::vector<std::vector<Node>> CcfvBacktrackingSolver::solveRec(
             branchLits.push_back(fTerm[i].eqNode(app[i]));
           }
           std::vector<std::vector<Node>> branchSols =
-              solveRec(freeVars, branchLits, ee, indices, currentSubstitution, depth + 1);
+              solveRec(freeVars,
+                       branchLits,
+                       ee,
+                       indices,
+                       currentSubstitution,
+                       depth + 1);
           sols.insert(sols.end(), branchSols.begin(), branchSols.end());
         }
 
@@ -476,7 +487,12 @@ std::vector<std::vector<Node>> CcfvBacktrackingSolver::solveRec(
             branchLits.push_back(l[i].eqNode(r[i]));
           }
           std::vector<std::vector<Node>> branchSols =
-              solveRec(freeVars, branchLits, ee, indices, currentSubstitution, depth + 1);
+              solveRec(freeVars,
+                       branchLits,
+                       ee,
+                       indices,
+                       currentSubstitution,
+                       depth + 1);
           sols.insert(sols.end(), branchSols.begin(), branchSols.end());
         }
 
@@ -496,7 +512,12 @@ std::vector<std::vector<Node>> CcfvBacktrackingSolver::solveRec(
           branchLits.push_back(l.eqNode(t));
           branchLits.push_back(r.eqNode(t));
           std::vector<std::vector<Node>> branchSols =
-              solveRec(freeVars, branchLits, ee, indices, currentSubstitution, depth + 1);
+              solveRec(freeVars,
+                       branchLits,
+                       ee,
+                       indices,
+                       currentSubstitution,
+                       depth + 1);
           sols.insert(sols.end(), branchSols.begin(), branchSols.end());
         }
 
@@ -544,7 +565,8 @@ std::vector<std::vector<Node>> CcfvBacktrackingSolver::solveRec(
           Trace("ccfv-debug")
               << "[backtracking]       they are disequal, removing from C"
               << std::endl;
-          return solveRec(freeVars, newLits, ee, indices, currentSubstitution, depth + 1);
+          return solveRec(
+              freeVars, newLits, ee, indices, currentSubstitution, depth + 1);
         }
       }
 
@@ -574,7 +596,12 @@ std::vector<std::vector<Node>> CcfvBacktrackingSolver::solveRec(
           std::vector<Node> branchLits = newLits;
           branchLits.push_back(variable.eqNode(t));
           std::vector<std::vector<Node>> branchSols =
-              solveRec(freeVars, branchLits, ee, indices, currentSubstitution, depth + 1);
+              solveRec(freeVars,
+                       branchLits,
+                       ee,
+                       indices,
+                       currentSubstitution,
+                       depth + 1);
           sols.insert(sols.end(), branchSols.begin(), branchSols.end());
         }
 
@@ -608,7 +635,12 @@ std::vector<std::vector<Node>> CcfvBacktrackingSolver::solveRec(
           std::vector<Node> branchLits = newLits;
           branchLits.push_back(fTerm.eqNode(tt));
           std::vector<std::vector<Node>> branchSols =
-              solveRec(freeVars, branchLits, ee, indices, currentSubstitution, depth + 1);
+              solveRec(freeVars,
+                       branchLits,
+                       ee,
+                       indices,
+                       currentSubstitution,
+                       depth + 1);
           sols.insert(sols.end(), branchSols.begin(), branchSols.end());
         }
 
@@ -640,7 +672,12 @@ std::vector<std::vector<Node>> CcfvBacktrackingSolver::solveRec(
           branchLits.push_back(term.eqNode(t));
           branchLits.push_back(variable.eqNode(t).negate());
           std::vector<std::vector<Node>> branchSols =
-              solveRec(freeVars, branchLits, ee, indices, currentSubstitution, depth + 1);
+              solveRec(freeVars,
+                       branchLits,
+                       ee,
+                       indices,
+                       currentSubstitution,
+                       depth + 1);
           sols.insert(sols.end(), branchSols.begin(), branchSols.end());
         }
 
@@ -668,7 +705,12 @@ std::vector<std::vector<Node>> CcfvBacktrackingSolver::solveRec(
           branchLits.push_back(l.eqNode(t));
           branchLits.push_back(r.eqNode(t).negate());
           std::vector<std::vector<Node>> branchSols =
-              solveRec(freeVars, branchLits, ee, indices, currentSubstitution, depth + 1);
+              solveRec(freeVars,
+                       branchLits,
+                       ee,
+                       indices,
+                       currentSubstitution,
+                       depth + 1);
           sols.insert(sols.end(), branchSols.begin(), branchSols.end());
         }
 
@@ -698,8 +740,13 @@ std::vector<std::vector<Node>> CcfvBacktrackingSolver::solveRec(
             std::vector<Node> branchLits = newLits;
             branchLits.push_back(l.eqNode(rep));
             branchLits.push_back(r.eqNode(t));
-            std::vector<std::vector<Node>> branchSols = solveRec(
-                freeVars, branchLits, ee, indices, currentSubstitution, depth + 1);
+            std::vector<std::vector<Node>> branchSols =
+                solveRec(freeVars,
+                         branchLits,
+                         ee,
+                         indices,
+                         currentSubstitution,
+                         depth + 1);
             sols.insert(sols.end(), branchSols.begin(), branchSols.end());
           }
         }
@@ -736,12 +783,8 @@ bool CcfvBacktrackingSolver::solve(
 
   std::vector<Node> currentSubstitution(freeVars.begin(), freeVars.end());
   d_lastNodes = 0;
-  substitutions = solveRec(freeVars,
-                           std::move(normalizedLits),
-                           ee,
-                           indices,
-                           currentSubstitution,
-                           0);
+  substitutions = solveRec(
+      freeVars, std::move(normalizedLits), ee, indices, currentSubstitution, 0);
 
   // If any free variable is left
   for (std::vector<Node>& sub : substitutions)

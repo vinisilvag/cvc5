@@ -11,9 +11,7 @@
  * higher-order floater utilities.
  */
 
-#include "theory/quantifiers/ccfv/ccfv_utils.h"
-
-#include <unordered_set>
+#include "theory/quantifiers/ccfv/hoccfv/hoccfv_utils.h"
 
 #include "expr/node_algorithm.h"
 #include "theory/uf/equality_engine.h"
@@ -23,38 +21,6 @@ namespace cvc5::internal {
 namespace theory {
 namespace quantifiers {
 namespace ccfv {
-
-bool isSupportedTriggerTerm(TNode n)
-{
-  if (n.getKind() != Kind::APPLY_UF)
-  {
-    return false;
-  }
-
-  std::vector<TNode> visit = {n};
-  std::unordered_set<TNode> visited;
-  while (!visit.empty())
-  {
-    TNode cur = visit.back();
-    visit.pop_back();
-    if (!visited.insert(cur).second)
-    {
-      continue;
-    }
-    if (cur.isVar() || !expr::hasBoundVar(cur))
-    {
-      continue;
-    }
-    // Trigger killer
-    if (cur.getKind() != Kind::APPLY_UF)
-    {
-      return false;
-    }
-    visit.insert(visit.end(), cur.begin(), cur.end());
-  }
-
-  return true;
-}
 
 Node PreprocessingUnionFind::find(TNode x)
 {

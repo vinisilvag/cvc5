@@ -17,8 +17,8 @@
 
 #include "base/output.h"
 #include "expr/skolem_manager.h"
+#include "theory/quantifiers/ccfv/backtracking/ccfv_indices.h"
 #include "theory/quantifiers/ccfv/ccfv_cnf.h"
-#include "theory/quantifiers/ccfv/ccfv_indices.h"
 #include "theory/quantifiers/ccfv/ccfv_solver.h"
 #include "theory/quantifiers/first_order_model.h"
 #include "theory/quantifiers/instantiate.h"
