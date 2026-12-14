@@ -180,6 +180,17 @@ const char* aletheRuleToString(AletheRule id)
     case AletheRule::STRING_EAGER_REDUCTION: return "string_eager_reduction";
     case AletheRule::RE_INTER: return "re_inter";
     case AletheRule::RE_CONCAT: return "re_concat";
+    // case AletheRule::RE_CONCAT_UNFOLD_POS: return "re_concat_unfold_pos";
+    // case AletheRule::RE_KLEENE_STAR_UNFOLD_POS:
+    //   return "re_kleene_star_unfold_pos";
+    // case AletheRule::RE_UNFOLD_NEG: return "re_unfold_neg";
+    // case AletheRule::RE_UNFOLD_NEG_CONCAT_FIXED_PREFIX:
+    //   return "re_unfold_neg_concat_fixed_prefix";
+    // case AletheRule::RE_UNFOLD_NEG_CONCAT_FIXED_SUFFIX:
+    //   return "re_unfold_neg_concat_fixed_suffix";
+    // case AletheRule::STRING_CODE_INJ: return "string_code_inj";
+    // case AletheRule::STRING_SEQ_UNIT_INJ: return "string_seq_unit_inj";
+    // case AletheRule::STRING_EXT: return "string_ext";
     //================================================= Temporary
     case AletheRule::BV_BITWISE_SLICING: return "bv_bitwise_slicing";
     case AletheRule::BV_REPEAT_ELIM: return "bv_repeat_elim";

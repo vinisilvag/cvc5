@@ -521,6 +521,29 @@ bool AletheProofPostprocessCallback::updateTheoryRewriteProofRewriteRule(
                            {},
                            *cdp);
     }
+    // All of these `ProofRewriteRule`s must still be added to the enum to
+    // make them available in this switch
+    //
+    // arith-string-pred-safe-approx
+    // str-in-re-eval
+    // arith-string-pred-entail
+    // re-loop-elim
+    // re-inter-inclusion
+    // str-ctn-multiset-subset
+    // str-in-re-concat-star-char
+    // str-overlap-endpoints-ctn
+    // str-in-re-consume
+    // str-overlap-endpoints-replace
+    // str-replace-re-all-eval
+    // str-replace-re-eval
+    // str-overlap-split-ctn
+    // re-union-inclusion
+    // str-in-re-sigma
+    // str-in-re-sigma-star
+    // str-indexof-re-eval
+    // str-overlap-endpoints-indexof
+    // re-eq-elim
+    // seq-eval-op
     default: break;
   }
   return false;
@@ -3275,7 +3298,12 @@ bool AletheProofPostprocessCallback::update(Node res,
                            {},
                            *cdp);
     }
-    // TODO: other string rules
+    // case ProofRule::RE_UNFOLD_POS: {}
+    // case ProofRule::RE_UNFOLD_NEG: {}
+    // case ProofRule::RE_UNFOLD_NEG_CONCAT_FIXED: {}
+    // case ProofRule::STRING_CODE_INJ: {}
+    // case ProofRule::STRING_SEQ_UNIT_INJ: {}
+    // case ProofRule::STRING_EXT: {}
     default:
     {
       Trace("alethe-proof")

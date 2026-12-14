@@ -11,6 +11,7 @@
  */
 
 #include "cvc5_private.h"
+#include "proof/alethe/alethe_post_processor.h"
 
 #ifndef CVC5__PROOF__ALETHE__ALETHE_PROOF_RULE_H
 #define CVC5__PROOF__ALETHE__ALETHE_PROOF_RULE_H
@@ -549,7 +550,6 @@ enum class AletheRule : uint32_t
   BV_BITBLAST_STEP_CONCAT,
   BV_BITBLAST_STEP_CONST,
   BV_BITBLAST_STEP_SIGN_EXTEND,
-  // TODO: add rule step description later
   CONCAT_EQ,
   CONCAT_UNIFY,
   CONCAT_CSPLIT_PREFIX,
@@ -568,9 +568,13 @@ enum class AletheRule : uint32_t
   RE_INTER,
   RE_CONCAT,
   // RE_CONCAT_UNFOLD_POS,
+  // RE_KLEENE_STAR_UNFOLD_POS,
   // RE_UNFOLD_NEG,
   // RE_UNFOLD_NEG_CONCAT_FIXED_PREFIX,
   // RE_UNFOLD_NEG_CONCAT_FIXED_SUFFIX,
+  // STRING_CODE_INJ,
+  // STRING_SEQ_UNIT_INJ,
+  // STRING_EXT,
   // ======== temporary
   // These rules are not in the Alethe standard, they are defined by
   // their respective CPC counterpart for now.
