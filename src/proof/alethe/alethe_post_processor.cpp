@@ -3162,6 +3162,120 @@ bool AletheProofPostprocessCallback::update(Node res,
                            {},
                            *cdp);
     }
+    case ProofRule::CONCAT_EQ:
+    {
+      return addAletheStep(AletheRule::CONCAT_EQ,
+                           res,
+                           nm->mkNode(Kind::SEXPR, d_cl, res),
+                           children,
+                           args,
+                           *cdp);
+    }
+    case ProofRule::CONCAT_UNIFY:
+    {
+      return addAletheStep(AletheRule::CONCAT_UNIFY,
+                           res,
+                           nm->mkNode(Kind::SEXPR, d_cl, res),
+                           children,
+                           args,
+                           *cdp);
+    }
+    case ProofRule::CONCAT_CSPLIT:
+    {
+      bool isRev = args[0].getConst<bool>();
+      AletheRule aRule = isRev ? AletheRule::CONCAT_CSPLIT_SUFFIX
+                               : AletheRule::CONCAT_CSPLIT_PREFIX;
+      return addAletheStep(
+          aRule, res, nm->mkNode(Kind::SEXPR, d_cl, res), children, {}, *cdp);
+    }
+    case ProofRule::CONCAT_SPLIT:
+    {
+      bool isRev = args[0].getConst<bool>();
+      AletheRule aRule = isRev ? AletheRule::CONCAT_SPLIT_SUFFIX
+                               : AletheRule::CONCAT_SPLIT_PREFIX;
+      return addAletheStep(
+          aRule, res, nm->mkNode(Kind::SEXPR, d_cl, res), children, {}, *cdp);
+    }
+    case ProofRule::CONCAT_LPROP:
+    {
+      bool isRev = args[0].getConst<bool>();
+      AletheRule aRule = isRev ? AletheRule::CONCAT_LPROP_SUFFIX
+                               : AletheRule::CONCAT_LPROP_PREFIX;
+      return addAletheStep(
+          aRule, res, nm->mkNode(Kind::SEXPR, d_cl, res), children, {}, *cdp);
+    }
+    case ProofRule::CONCAT_CPROP:
+    {
+      bool isRev = args[0].getConst<bool>();
+      AletheRule aRule = isRev ? AletheRule::CONCAT_CPROP_SUFFIX
+                               : AletheRule::CONCAT_CPROP_PREFIX;
+      return addAletheStep(
+          aRule, res, nm->mkNode(Kind::SEXPR, d_cl, res), children, {}, *cdp);
+    }
+    case ProofRule::STRING_LENGTH_POS:
+    {
+      return addAletheStep(AletheRule::STRING_LENGTH_POS,
+                           res,
+                           nm->mkNode(Kind::SEXPR, d_cl, res),
+                           {},
+                           args,
+                           *cdp);
+    }
+    case ProofRule::STRING_LENGTH_NON_EMPTY:
+    {
+      return addAletheStep(AletheRule::STRING_LENGTH_NON_EMPTY,
+                           res,
+                           nm->mkNode(Kind::SEXPR, d_cl, res),
+                           children,
+                           {},
+                           *cdp);
+    }
+    case ProofRule::STRING_DECOMPOSE:
+    {
+      return addAletheStep(AletheRule::STRING_DECOMPOSE,
+                           res,
+                           nm->mkNode(Kind::SEXPR, d_cl, res),
+                           children,
+                           args,
+                           *cdp);
+    }
+    case ProofRule::STRING_REDUCTION:
+    {
+      return addAletheStep(AletheRule::STRING_REDUCTION,
+                           res,
+                           nm->mkNode(Kind::SEXPR, d_cl, res),
+                           {},
+                           args,
+                           *cdp);
+    }
+    case ProofRule::STRING_EAGER_REDUCTION:
+    {
+      return addAletheStep(AletheRule::STRING_EAGER_REDUCTION,
+                           res,
+                           nm->mkNode(Kind::SEXPR, d_cl, res),
+                           {},
+                           args,
+                           *cdp);
+    }
+    case ProofRule::RE_INTER:
+    {
+      return addAletheStep(AletheRule::RE_INTER,
+                           res,
+                           nm->mkNode(Kind::SEXPR, d_cl, res),
+                           children,
+                           {},
+                           *cdp);
+    }
+    case ProofRule::RE_CONCAT:
+    {
+      return addAletheStep(AletheRule::RE_CONCAT,
+                           res,
+                           nm->mkNode(Kind::SEXPR, d_cl, res),
+                           children,
+                           {},
+                           *cdp);
+    }
+    // TODO: other string rules
     default:
     {
       Trace("alethe-proof")

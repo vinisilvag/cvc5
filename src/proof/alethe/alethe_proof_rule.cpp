@@ -163,6 +163,23 @@ const char* aletheRuleToString(AletheRule id)
     case AletheRule::BV_BITBLAST_STEP_CONST: return "bv_bitblast_step_const";
     case AletheRule::BV_BITBLAST_STEP_SIGN_EXTEND:
       return "bv_bitblast_step_sign_extend";
+    case AletheRule::CONCAT_EQ: return "concat_eq";
+    case AletheRule::CONCAT_UNIFY: return "concat_unify";
+    case AletheRule::CONCAT_CSPLIT_PREFIX: return "concat_csplit_prefix";
+    case AletheRule::CONCAT_CSPLIT_SUFFIX: return "concat_csplit_suffix";
+    case AletheRule::CONCAT_SPLIT_PREFIX: return "concat_split_prefix";
+    case AletheRule::CONCAT_SPLIT_SUFFIX: return "concat_split_suffix";
+    case AletheRule::CONCAT_LPROP_PREFIX: return "concat_lprop_prefix";
+    case AletheRule::CONCAT_LPROP_SUFFIX: return "concat_lprop_suffix";
+    case AletheRule::CONCAT_CPROP_PREFIX: return "concat_cprop_prefix";
+    case AletheRule::CONCAT_CPROP_SUFFIX: return "concat_cprop_suffix";
+    case AletheRule::STRING_DECOMPOSE: return "string_decompose";
+    case AletheRule::STRING_LENGTH_POS: return "string_length_pos";
+    case AletheRule::STRING_LENGTH_NON_EMPTY: return "string_length_non_empty";
+    case AletheRule::STRING_REDUCTION: return "string_reduction";
+    case AletheRule::STRING_EAGER_REDUCTION: return "string_eager_reduction";
+    case AletheRule::RE_INTER: return "re_inter";
+    case AletheRule::RE_CONCAT: return "re_concat";
     //================================================= Temporary
     case AletheRule::BV_BITWISE_SLICING: return "bv_bitwise_slicing";
     case AletheRule::BV_REPEAT_ELIM: return "bv_repeat_elim";
