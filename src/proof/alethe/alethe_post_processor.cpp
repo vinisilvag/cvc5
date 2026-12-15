@@ -3299,9 +3299,32 @@ bool AletheProofPostprocessCallback::update(Node res,
                            *cdp);
     }
     // case ProofRule::RE_UNFOLD_POS: {}
-    // case ProofRule::RE_UNFOLD_NEG: {}
-    // case ProofRule::RE_UNFOLD_NEG_CONCAT_FIXED: {}
-    // case ProofRule::STRING_CODE_INJ: {}
+    case ProofRule::RE_UNFOLD_NEG:
+    {
+      return addAletheStep(AletheRule::RE_UNFOLD_NEG,
+                           res,
+                           nm->mkNode(Kind::SEXPR, d_cl, res),
+                           children,
+                           {},
+                           *cdp);
+    }
+    case ProofRule::RE_UNFOLD_NEG_CONCAT_FIXED:
+    {
+      bool isRev = args[0].getConst<bool>();
+      AletheRule aRule = isRev ? AletheRule::RE_UNFOLD_NEG_CONCAT_FIXED_SUFFIX
+                               : AletheRule::RE_UNFOLD_NEG_CONCAT_FIXED_PREFIX;
+      return addAletheStep(
+          aRule, res, nm->mkNode(Kind::SEXPR, d_cl, res), children, {}, *cdp);
+    }
+    case ProofRule::STRING_CODE_INJ:
+    {
+      return addAletheStep(AletheRule::STRING_CODE_INJ,
+                           res,
+                           nm->mkNode(Kind::SEXPR, d_cl, res),
+                           {},
+                           args,
+                           *cdp);
+    }
     // case ProofRule::STRING_SEQ_UNIT_INJ: {}
     // case ProofRule::STRING_EXT: {}
     default:
