@@ -293,6 +293,9 @@ Node AletheNodeConverter::postConvert(Node n)
         d_skolems[n] = choice;
         return choice;
       }
+
+      // handle other skolems here
+
       std::stringstream ss;
       ss << "\"Proof unsupported by Alethe: contains Skolem (kind " << sfi
          << ", term " << n << "\"";
